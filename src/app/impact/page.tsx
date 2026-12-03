@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
@@ -10,7 +11,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const metadata: Metadata = pageMetadata({
   title: "Impact",
   description:
-    "Stand Up Sis is building the systems to measure real impact — women supported, businesses grown, funding accessed and more. Our impact journey is beginning.",
+    "Stand Up Sis is delivering its first pilot programme and building the systems to measure real impact — women supported, businesses grown, funding accessed and more.",
   path: "/impact",
 });
 
@@ -29,15 +30,15 @@ export default function ImpactPage() {
     <>
       <PageHero
         eyebrow="Impact"
-        title="Our impact journey is beginning."
-        description="We haven't run our first programme yet, so we won't pretend to have results. Here's what we're building to measure, and why it matters to funders, partners and the women we serve."
+        title="Our impact journey has started."
+        description="We're now delivering our first pilot programme, so we're not publishing results yet — results come once a cohort has actually finished. Here's what we're building to measure, and why it matters to funders, partners and the women we serve."
         variant="mesh"
       />
 
       <Section>
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
           <div className="mx-auto">
-            <DotRing size={260} filled={1} />
+            <DotRing size={260} filled={2} />
           </div>
           <div>
             <h2 className="font-display text-2xl font-semibold sm:text-3xl">Why we&apos;re building this now</h2>
@@ -48,8 +49,12 @@ export default function ImpactPage() {
                 systems to track outcomes honestly from our very first programme onward.
               </p>
               <p>
-                As Stand Up Sis runs its first workshops, mentorship relationships and events, this page will begin
-                to reflect real, verified numbers — not projections.
+                We&apos;re currently delivering our first pilot, the{" "}
+                <Link href="/programmes/female-founders-progression-pilot" className="font-semibold text-deep hover:text-ink">
+                  Female Founders Progression Pilot
+                </Link>
+                , with Social Ark. Once it concludes with its Final Action Showcase, this page will begin to reflect
+                real, verified numbers — not projections.
               </p>
             </div>
           </div>

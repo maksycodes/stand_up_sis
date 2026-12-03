@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { Section } from "@/components/ui/Section";
 import { Card, Badge } from "@/components/ui/Card";
@@ -55,6 +56,29 @@ export default function PartnershipsPage() {
       />
 
       <Section>
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div>
+            <Badge tone="gold">Currently delivering together</Badge>
+            <h2 className="mt-4 font-display text-2xl font-semibold sm:text-3xl">Partnered with Social Ark</h2>
+          </div>
+          <div className="space-y-4 text-lg leading-relaxed text-ink-soft">
+            <p>
+              We&apos;re currently delivering the{" "}
+              <Link href="/programmes/female-founders-progression-pilot" className="font-semibold text-deep hover:text-ink">
+                Female Founders Progression Pilot
+              </Link>{" "}
+              with Social Ark — four sessions and a Final Action Showcase, helping a first cohort of founders turn
+              ambition into measurable progress.
+            </p>
+            <p>
+              This cohort&apos;s founder places are filled, but we&apos;re actively looking for people and
+              organisations to help us run it well: facilitators, mentors, gifted resources, and introductions.
+            </p>
+          </div>
+        </div>
+      </Section>
+
+      <Section tone="deep">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {collaborationAreas.map((area, i) => (
             <RevealOnScroll key={area.title} delay={i * 45}>
@@ -73,12 +97,12 @@ export default function PartnershipsPage() {
             &ldquo;Councils and funders don&apos;t need another pitch. They need a partner who delivers.&rdquo;
           </p>
           <p className="mt-4 text-sm text-paper/70">
-            That&apos;s the standard we&apos;re building Stand Up Sis to meet, from our first partnership onward.
+            That&apos;s the standard we&apos;re building Stand Up Sis to meet, partnership by partnership.
           </p>
         </div>
       </Section>
 
-      <Section tone="deep">
+      <Section>
         <div className="mx-auto max-w-2xl">
           <h2 className="font-display text-2xl font-semibold sm:text-3xl">Partner with us</h2>
           <p className="mt-3 text-ink-soft">
