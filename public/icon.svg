@@ -1,4 +1,10 @@
 <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stand Up Sis">
+  <defs>
+    <linearGradient id="susGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f9a8c9"/>
+      <stop offset="100%" stop-color="#f76ca3"/>
+    </linearGradient>
+  </defs>
   <rect width="120" height="120" rx="24" fill="#3B1230"/>
   <circle cx="60" cy="14" r="7" fill="#F9A8C9"/>
   <circle cx="92.5" cy="27.5" r="7" fill="#F76CA3"/>
@@ -8,4 +14,5 @@
   <circle cx="27.5" cy="92.5" r="7" fill="#8E2D8C"/>
   <circle cx="14" cy="60" r="7" fill="#FF8A6B"/>
   <circle cx="27.5" cy="27.5" r="7" fill="#F6C25A"/>
+  <text x="60" y="71" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="34" letter-spacing="0.5" fill="url(#susGradient)">SUS</text>
 </svg>

@@ -80,22 +80,7 @@ export default function OgImage() {
               color: "#F76CA3",
             }}
           >
-            <div style={{ display: "flex", alignItems: "baseline" }}>
-              <div
-                style={{
-                  display: "flex",
-                  fontStyle: "italic",
-                  fontWeight: 500,
-                  fontSize: 30,
-                  lineHeight: 1,
-                  borderBottom: "3px solid #F76CA3",
-                  paddingBottom: 2,
-                }}
-              >
-                s
-              </div>
-              <div style={{ display: "flex", fontWeight: 800, fontSize: 44, lineHeight: 1 }}>US</div>
-            </div>
+            <div style={{ display: "flex", fontWeight: 800, fontSize: 52, letterSpacing: 1, lineHeight: 1 }}>SUS</div>
           </div>
         </div>
       </div>
