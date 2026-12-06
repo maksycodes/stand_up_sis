@@ -11,9 +11,18 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const metadata: Metadata = pageMetadata({
   title: "Impact",
   description:
-    "Stand Up Sis is delivering its first pilot programme and building the systems to measure real impact — women supported, businesses grown, funding accessed and more.",
+    "Stand Up Sis has delivered Braintrust and is halfway through the Female Founders Progression Pilot with Social Ark — here's what we've done so far, and how we're building the systems to measure real impact.",
   path: "/impact",
 });
+
+const pastProgrammes = [
+  {
+    name: "Braintrust",
+    dates: "2024 – June 2025",
+    description:
+      "An eight-month confidence-building programme for five young women, one session a month, ending in a weekend retreat in Peterborough. Our founder delivered the first four sessions, and the participants co-created and delivered the last four.",
+  },
+];
 
 const metrics = [
   "Women supported",
@@ -31,14 +40,49 @@ export default function ImpactPage() {
       <PageHero
         eyebrow="Impact"
         title="Our impact journey has started."
-        description="We're now delivering our first pilot programme, so we're not publishing results yet — results come once a cohort has actually finished. Here's what we're building to measure, and why it matters to funders, partners and the women we serve."
+        description="We have delivered one eight-month programme and are halfway through a second. We collect feedback after every session and will publish what we learn."
         variant="mesh"
       />
 
       <Section>
+        <div className="max-w-2xl">
+          <h2 className="font-display text-2xl font-semibold sm:text-3xl">What we&apos;ve done so far</h2>
+        </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2">
+          {pastProgrammes.map((programme) => (
+            <RevealOnScroll key={programme.name}>
+              <Card className="h-full">
+                <span className="text-xs font-semibold uppercase tracking-wide text-berry">{programme.dates}</span>
+                <h3 className="mt-2 font-display text-xl font-semibold text-ink">{programme.name}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft">{programme.description}</p>
+              </Card>
+            </RevealOnScroll>
+          ))}
+          <RevealOnScroll delay={45}>
+            <Card className="h-full">
+              <span className="text-xs font-semibold uppercase tracking-wide text-berry">Now running</span>
+              <h3 className="mt-2 font-display text-xl font-semibold text-ink">
+                Female Founders Progression Pilot
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                A four-session pilot with Social Ark, halfway through its run. Session One covered goal setting
+                and a social media workshop, and it closes with a Final Action Showcase on 6 January 2027.
+              </p>
+              <Link
+                href="/programmes/female-founders-progression-pilot"
+                className="mt-3 inline-block text-sm font-semibold text-deep hover:text-ink"
+              >
+                Learn more →
+              </Link>
+            </Card>
+          </RevealOnScroll>
+        </div>
+      </Section>
+
+      <Section>
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
           <div className="mx-auto">
-            <DotRing size={260} filled={2} />
+            <DotRing size={260} filled={3} />
           </div>
           <div>
             <h2 className="font-display text-2xl font-semibold sm:text-3xl">Why we&apos;re building this now</h2>
@@ -46,15 +90,15 @@ export default function ImpactPage() {
               <p>
                 Credible impact measurement matters to us as much as it matters to the councils, funders and
                 partners we want to work with. Rather than publish figures before we have them, we&apos;re building the
-                systems to track outcomes honestly from our very first programme onward.
+                systems to track outcomes honestly, programme by programme.
               </p>
               <p>
-                We&apos;re currently delivering our first pilot, the{" "}
+                We&apos;re currently delivering our second programme, the{" "}
                 <Link href="/programmes/female-founders-progression-pilot" className="font-semibold text-deep hover:text-ink">
                   Female Founders Progression Pilot
                 </Link>
-                , with Social Ark. Once it concludes with its Final Action Showcase, this page will begin to reflect
-                real, verified numbers — not projections.
+                , with Social Ark. We collect feedback after every session, and once it concludes with its Final
+                Action Showcase, this page will begin to reflect real, verified numbers — not projections.
               </p>
             </div>
           </div>

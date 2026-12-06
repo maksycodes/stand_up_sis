@@ -77,7 +77,9 @@ const involvementPaths = [
 ];
 
 export default function Home() {
-  const hasOpportunities = programmes.length > 0 || events.length > 0;
+  const runningProgrammes = programmes.filter((p) => p.availability === "Running");
+  const upcomingProgrammes = programmes.filter((p) => p.availability !== "Running");
+  const hasOpportunities = upcomingProgrammes.length > 0 || events.length > 0;
 
   return (
     <>
@@ -182,8 +184,35 @@ export default function Home() {
         </div>
       </Section>
 
+      {/* Currently running */}
+      {runningProgrammes.length > 0 && (
+        <Section tone="deep">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl font-semibold sm:text-4xl">Currently running</h2>
+            <p className="mt-4 text-lg text-ink-soft">What&apos;s actually happening right now.</p>
+          </div>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {runningProgrammes.map((programme) => (
+              <Card key={programme.slug} className="flex flex-col gap-3">
+                <Badge tone="gold">{programme.availability}</Badge>
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-ink">{programme.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{programme.summary}</p>
+                </div>
+                <Link
+                  href={`/programmes/${programme.slug}`}
+                  className="text-sm font-semibold text-deep hover:text-ink"
+                >
+                  Learn more →
+                </Link>
+              </Card>
+            ))}
+          </div>
+        </Section>
+      )}
+
       {/* Upcoming opportunities */}
-      <Section tone="deep">
+      <Section tone={runningProgrammes.length > 0 ? undefined : "deep"}>
         <div className="max-w-2xl">
           <h2 className="font-display text-3xl font-semibold sm:text-4xl">Upcoming opportunities</h2>
           <p className="mt-4 text-lg text-ink-soft">Programmes and events, as they&apos;re confirmed.</p>
@@ -194,7 +223,7 @@ export default function Home() {
               {events.slice(0, 3).map((event) => (
                 <EventCard key={event.slug} event={event} />
               ))}
-              {programmes.slice(0, Math.max(0, 3 - events.length)).map((programme) => (
+              {upcomingProgrammes.slice(0, Math.max(0, 3 - events.length)).map((programme) => (
                 <Card key={programme.slug} className="flex flex-col gap-3">
                   <Badge>{programme.category}</Badge>
                   <div>
@@ -295,10 +324,12 @@ export default function Home() {
           </div>
           <Link href="/impact" className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-deep">
             <Card interactive className="bg-paper-deep">
-              <h3 className="font-display text-lg font-semibold text-ink">Our impact journey is beginning</h3>
+              <h3 className="font-display text-lg font-semibold text-ink">
+                One programme delivered. A second underway.
+              </h3>
               <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-                We&apos;re building the systems to measure what matters — women supported, businesses started and
-                grown, funding accessed, mentors involved. Read our approach on the Impact page.
+                We&apos;ve delivered one eight-month programme and are halfway through a second. We collect feedback
+                after every session and will publish what we learn. Read our approach on the Impact page.
               </p>
               <span className="mt-4 inline-block text-sm font-semibold text-deep group-hover:text-ink">
                 See our impact approach →
