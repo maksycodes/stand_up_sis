@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+frontend/dist/
+# Local demonstration audit log: generated at runtime, never committed.
+backend/data/audit_log.jsonl

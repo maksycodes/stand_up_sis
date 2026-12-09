@@ -1,0 +1,9 @@
+# Versions installed and tested for the prototype (Python 3.13).
+fastapi==0.166.0
+uvicorn==0.56.0
+pydantic==2.14.4
+numpy==2.5.5
+scikit-learn==1.10.0
+# test-only: FastAPI TestClient transport
+httpx==0.29.0
+httpx2==2.18.1
