@@ -3,10 +3,10 @@ import { api, type ModelResults } from '../api'
 import { APBarChart, ReliabilityChart } from '../components/Charts'
 import { FEATURE_SET_LABELS, num, pct } from '../format'
 
-const SHORT: Record<string, string> = { change_signals: 'Change', simulated_llm_features: 'LLM', combined: 'Combined' }
+const SHORT: Record<string, string> = { change_static: 'Change', llm_severity: 'LLM severity', combined: 'Combined' }
 
 function brierVerdict(delta: number) {
-  if (Math.abs(delta) < 0.0005) return <span className="tag tone-neutral">No material change</span>
+  if (Math.abs(delta) < 0.00005) return <span className="tag tone-neutral">Unchanged (4 d.p.)</span>
   return delta < 0 ? <span className="tag tone-low">Improved</span> : <span className="tag tone-moderate">Worse</span>
 }
 
@@ -24,19 +24,18 @@ export default function ModelPage() {
 
   const names = Object.keys(r.models)
   const rel = r.reliability[set]
-  const material = names.filter((n) => Math.abs(r.models[n].brier_change) >= 0.0005)
-  const recalSummary =
-    material.length === 0
-      ? 'In this run it produced no material Brier change for any feature set (all changes under 0.0005), which is expected when a logistic model is tested on data from the same distribution it was trained on.'
-      : `Material Brier change in this run: ${material
-          .map((n) => `${FEATURE_SET_LABELS[n] ?? n} ${r.models[n].brier_change < 0 ? 'improved' : 'worsened'} by ${Math.abs(r.models[n].brier_change).toFixed(4)}`)
-          .join('; ')}.`
+  const recalSummary = `In this run: ${names
+    .map((n) => {
+      const c = r.models[n].brier_change
+      return `${FEATURE_SET_LABELS[n] ?? n} ${c < 0 ? 'improved' : c > 0 ? 'worsened' : 'unchanged'} by ${Math.abs(c).toFixed(4)}`
+    })
+    .join('; ')}. With ${r.positives.held_out_test} positive cases in ${r.dataset_sizes.held_out_test} test changes, differences of this size should not be over-interpreted.`
 
   return (
     <div className="stack">
       <div className="notice">
         <strong>Synthetic experiment, separate from routing.</strong> These results come from a logistic regression fitted to generated
-        data (seed <span className="mono">{r.seed}</span>, generated {new Date(r.generated_at).toLocaleString('en-GB')}). They show
+        data by the original <span className="mono">model_demo.py</span> (seed <span className="mono">{r.seed}</span>, stratified split, generated {new Date(r.generated_at).toLocaleString('en-GB')}). They show
         that the modelling pipeline works end to end. They do not establish real-world defect prediction accuracy, and the model's
         probabilities are not used as the routing score.
       </div>
@@ -46,17 +45,17 @@ export default function ModelPage() {
           <div>
             <div className="label">Training set</div>
             <div className="stat-val">{num(r.dataset_sizes.training)}</div>
-            <div className="hint">Defect rate {pct(r.defect_prevalence.training)}</div>
+            <div className="hint">{r.positives.training} positives · {pct(r.defect_prevalence.training)}</div>
           </div>
           <div>
             <div className="label">Calibration set</div>
             <div className="stat-val">{num(r.dataset_sizes.calibration)}</div>
-            <div className="hint">Defect rate {pct(r.defect_prevalence.calibration)}</div>
+            <div className="hint">{r.positives.calibration} positives · {pct(r.defect_prevalence.calibration)}</div>
           </div>
           <div>
             <div className="label">Held-out test set</div>
             <div className="stat-val">{num(r.dataset_sizes.held_out_test)}</div>
-            <div className="hint">Defect rate {pct(r.defect_prevalence.held_out_test)}</div>
+            <div className="hint">{r.positives.held_out_test} positives · {pct(r.defect_prevalence.held_out_test)}</div>
           </div>
           <div>
             <div className="label">Constant-prevalence Brier baseline</div>
@@ -77,7 +76,6 @@ export default function ModelPage() {
               <th>Feature set</th>
               <th>Features</th>
               <th className="r">Average precision</th>
-              <th className="r">ROC AUC</th>
               <th className="r">Brier (original)</th>
               <th className="r">Brier (recalibrated)</th>
               <th className="r">Change</th>
@@ -92,7 +90,6 @@ export default function ModelPage() {
                   <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{FEATURE_SET_LABELS[n] ?? n}</td>
                   <td className="mono muted" style={{ maxWidth: 360 }}>{m.features.join(', ')}</td>
                   <td className="r">{m.average_precision.toFixed(3)}</td>
-                  <td className="r">{m.roc_auc.toFixed(3)}</td>
                   <td className="r">{m.brier_original.toFixed(4)}</td>
                   <td className="r">{m.brier_recalibrated.toFixed(4)}</td>
                   <td className="r">{m.brier_change >= 0 ? '+' : '−'}{Math.abs(m.brier_change).toFixed(5)}</td>
@@ -116,8 +113,8 @@ export default function ModelPage() {
               baseline={r.baselines.average_precision_random}
             />
             <p className="hint" style={{ marginTop: 10 }}>
-              The simulated LLM features were generated with partial access to the synthetic defect label, so their advantage here is
-              a property of the simulation, not evidence about real LLM reviewers.
+              The simulated severity is a random integer that the assumed label mechanism depends on; it is not an actual LLM finding.
+              Its contribution here is a property of the simulation, not evidence about real LLM reviewers.
             </p>
             <div className="notice" style={{ marginTop: 16 }}>
               <strong>Recalibration method.</strong> {r.recalibration_method} Recalibration is reported as measured, not assumed to
@@ -138,8 +135,8 @@ export default function ModelPage() {
           </div>
           <div className="panel-body">
             <p className="hint" style={{ marginBottom: 6 }}>
-              {FEATURE_SET_LABELS[set]} · 10 equal-width bins · held-out synthetic test set (n = {num(r.dataset_sizes.held_out_test)}).
-              ECE original {r.models[set].ece_original.toFixed(4)}, recalibrated {r.models[set].ece_recalibrated.toFixed(4)}.
+              {FEATURE_SET_LABELS[set]} · 10 equal-width bins · held-out synthetic test set (n = {num(r.dataset_sizes.held_out_test)}).{' '}
+              {r.positives.held_out_test} positive cases, so sparsely populated bins are noisy (hover or open the table for counts).
             </p>
             <ReliabilityChart original={rel.original} recalibrated={rel.recalibrated} />
             <details style={{ marginTop: 12 }}>
@@ -148,10 +145,10 @@ export default function ModelPage() {
                 <thead>
                   <tr>
                     <th>Bin</th>
-                    <th className="r">n (orig)</th>
+                    <th className="r">n / pos (orig)</th>
                     <th className="r">Predicted</th>
                     <th className="r">Observed</th>
-                    <th className="r">n (recal)</th>
+                    <th className="r">n / pos (recal)</th>
                     <th className="r">Predicted</th>
                     <th className="r">Observed</th>
                   </tr>
@@ -165,10 +162,10 @@ export default function ModelPage() {
                         <td className="num">
                           {b.bin_lower.toFixed(1)}–{b.bin_upper.toFixed(1)}
                         </td>
-                        <td className="r">{b.count}</td>
+                        <td className="r">{b.count} / {b.positives}</td>
                         <td className="r">{f(b.mean_predicted)}</td>
                         <td className="r">{f(b.observed_rate)}</td>
-                        <td className="r">{c.count}</td>
+                        <td className="r">{c.count} / {c.positives}</td>
                         <td className="r">{f(c.mean_predicted)}</td>
                         <td className="r">{f(c.observed_rate)}</td>
                       </tr>

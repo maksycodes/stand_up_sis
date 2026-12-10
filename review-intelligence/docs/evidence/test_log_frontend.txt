@@ -1,10 +1,10 @@
-# Frontend test run — 2026-12-09T23:42:55Z
+# Frontend test run — 2026-12-10T13:46:18Z
 # Command: cd frontend && npx vitest run --reporter=verbose
 
 
  RUN  v5.1.2 /home/user/stand_up_sis/review-intelligence/frontend
 
- ✓ src/test/app.test.tsx > parseRiskIndex > treats empty input as missing 1ms
+ ✓ src/test/app.test.tsx > parseRiskIndex > treats empty input as missing 2ms
  ✓ src/test/app.test.tsx > parseRiskIndex > parses numbers 0ms
  ✓ src/test/app.test.tsx > parseRiskIndex > passes non-numeric text through for the backend to judge 0ms
  ✓ src/test/app.test.tsx > routeTone > maps routes to risk tones 0ms
@@ -12,19 +12,20 @@
  ✓ src/test/app.test.tsx > toRequest > sends null for missing AI output and missing index 0ms
  ✓ src/test/app.test.tsx > toRequest > sends malformed AI output unchanged 0ms
  ✓ src/test/app.test.tsx > toRequest > marks modified scenarios in the audit identifier 0ms
- ✓ src/test/app.test.tsx > DecisionView > renders the labels and explanation returned by the API 40ms
- ✓ src/test/app.test.tsx > DecisionView > marks AI-dependent checks as not evaluable when the API says so 9ms
- ✓ src/test/app.test.tsx > RoutingPage (mocked API) > loads scenarios, posts the inputs to /api/evaluate and renders the response 252ms
- ✓ src/test/app.test.tsx > RoutingPage (mocked API) > shows API validation errors instead of a recommendation 196ms
+ ✓ src/test/app.test.tsx > DecisionView > renders the labels and explanation returned by the API 62ms
+ ✓ src/test/app.test.tsx > DecisionView > marks AI-dependent checks as not evaluable when the API says so 11ms
+ ✓ src/test/app.test.tsx > RoutingPage (mocked API) > loads scenarios, posts the inputs to /api/evaluate and renders the response 289ms
+ ✓ src/test/app.test.tsx > RoutingPage (mocked API) > shows API validation errors instead of a recommendation 202ms
 
  Test Files  1 passed (1)
       Tests  12 passed (12)
-   Start at  23:42:55
-   Duration  975ms (tests 56%, environment 34%, setup 5%, import 4%, transform 2%)
+   Start at  13:46:19
+   Duration  1.23s (tests 51%, environment 35%, setup 6%, import 5%, transform 2%)
 
 
 # Command: npx tsc -b && npx oxlint && npx vite build
 tsc: no type errors
+oxlint exit code: 0 (0 = no warnings or errors)
 vite v8.4.2 building client environment for production...
 transforming...
 ✓ 25 modules transformed.
@@ -32,7 +33,6 @@ rendering chunks...
 computing gzip size...
 dist/index.html                   0.49 kB │ gzip:  0.32 kB
 dist/assets/index-Cq2cghiG.css   14.70 kB │ gzip:  3.70 kB
-dist/assets/index-BvBX7mdR.js   264.18 kB │ gzip: 80.03 kB
+dist/assets/index-CGWrHB9g.js   264.63 kB │ gzip: 80.22 kB
 
-✓ built in 95ms
-oxlint exit code: 0 (0 = no warnings or errors; oxlint prints nothing when clean)
+✓ built in 182ms

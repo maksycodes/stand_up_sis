@@ -1,6 +1,6 @@
 // Form state and its conversion into an API request. Kept free of routing
 // logic: the backend alone decides validity and the recommendation.
-import { parseRiskIndex, SEVERITIES, VERDICTS, type EvaluationRequest, type Finding, type Scenario, type Verdict } from './api'
+import { parseRiskIndex, SEVERITIES, VERDICTS, type EvaluationRequest, type Finding, type Scenario, type Verdict, type CiStatus } from './api'
 
 export type AiMode = 'valid' | 'missing' | 'malformed'
 
@@ -13,7 +13,7 @@ export interface FormState {
   files_affected: string
   static_analysis_warnings: string
   sensitive_component: boolean
-  ci_status: 'passed' | 'failed'
+  ci_status: CiStatus
   riskText: string
   aiMode: AiMode
   verdict: Verdict
@@ -46,7 +46,7 @@ export function fromScenario(s: Scenario): FormState {
     ci_status: s.ci_status,
     riskText: s.risk_index === null ? '' : String(s.risk_index),
     aiMode: ai === null ? 'missing' : looksStructured ? 'valid' : 'malformed',
-    verdict: looksStructured ? (ai!.verdict as Verdict) : 'ship',
+    verdict: looksStructured ? (ai!.verdict as Verdict) : 'approve',
     findings: looksStructured ? (ai!.findings as Finding[]) : [],
     malformedRaw: looksStructured || ai === null ? DEFAULT_MALFORMED : ai,
   }

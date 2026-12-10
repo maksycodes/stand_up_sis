@@ -17,7 +17,7 @@ export function APBarChart({
 }) {
   const [tip, setTip] = useState<Tip | null>(null)
   const W = 620
-  const labelW = 170
+  const labelW = 215
   const rowH = 46
   const top = 24
   const H = top + rows.length * rowH + 30
@@ -137,7 +137,7 @@ export function ReliabilityChart({ original, recalibrated }: { original: Reliabi
               {pts.map((b) => {
                 const cx = sx(b.mean_predicted!)
                 const cy = sy(b.observed_rate!)
-                const text = `${s.name} · bin ${b.bin_lower.toFixed(1)}–${b.bin_upper.toFixed(1)} · n=${b.count} · predicted ${b.mean_predicted!.toFixed(3)} · observed ${b.observed_rate!.toFixed(3)}`
+                const text = `${s.name} · bin ${b.bin_lower.toFixed(1)}–${b.bin_upper.toFixed(1)} · n=${b.count}, positives ${b.positives} · predicted ${b.mean_predicted!.toFixed(3)} · observed ${b.observed_rate!.toFixed(3)}`
                 return (
                   <g key={b.bin_lower} onMouseEnter={() => setTip({ x: cx, y: cy, text })} onMouseLeave={() => setTip(null)}>
                     <circle cx={cx} cy={cy} r={12} fill="transparent" />
@@ -171,7 +171,7 @@ export function ReliabilityChart({ original, recalibrated }: { original: Reliabi
             <line x1="0" y1="5" x2="22" y2="5" stroke="var(--chart-b)" strokeWidth="2" strokeDasharray="5 3" />
             <rect x="7" y="1" width="8" height="8" fill="var(--chart-b)" />
           </svg>
-          Recalibrated (Platt)
+          Recalibrated (logistic)
         </span>
       </div>
     </div>

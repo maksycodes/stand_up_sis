@@ -3,12 +3,12 @@ import { api, type AuditRecord } from '../api'
 import { routeTone, timeOf, VERDICT_LABELS } from '../format'
 
 const ROUTE_SHORT: Record<string, string> = {
-  reduced_review_candidate: 'Reduced-review candidate',
-  one_reviewer: 'One reviewer',
-  two_reviewers: 'Two reviewers',
-  mandatory_escalation: 'Mandatory escalation',
-  retain_existing_policy: 'Retain existing policy',
-  blocked_by_existing_ci_policy: 'Blocked (existing CI policy)',
+  REDUCED_REVIEW_CANDIDATE: 'Reduced-review candidate',
+  ONE_REVIEWER: 'One reviewer',
+  TWO_REVIEWERS: 'Two reviewers',
+  MANDATORY_ESCALATION: 'Mandatory escalation',
+  EXISTING_POLICY_FALLBACK: 'Retain existing policy',
+  BLOCK_UNDER_EXISTING_CI: 'Blocked (existing CI policy)',
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -50,7 +50,7 @@ export default function AuditPage() {
 
   const overrides = records.filter((r) => r.override_triggered).length
   const fallbacks = records.filter((r) => r.fallback_triggered).length
-  const reduced = records.filter((r) => r.final_route === 'reduced_review_candidate').length
+  const reduced = records.filter((r) => r.final_route === 'REDUCED_REVIEW_CANDIDATE').length
 
   return (
     <div className="stack">

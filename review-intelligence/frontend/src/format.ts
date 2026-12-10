@@ -3,14 +3,14 @@ export type Tone = 'low' | 'moderate' | 'high' | 'neutral' | 'blocked'
 /** Visual tone for a route identifier returned by the API. */
 export function routeTone(route: string | null | undefined): Tone {
   switch (route) {
-    case 'reduced_review_candidate':
+    case 'REDUCED_REVIEW_CANDIDATE':
       return 'low'
-    case 'one_reviewer':
+    case 'ONE_REVIEWER':
       return 'moderate'
-    case 'two_reviewers':
-    case 'mandatory_escalation':
+    case 'TWO_REVIEWERS':
+    case 'MANDATORY_ESCALATION':
       return 'high'
-    case 'blocked_by_existing_ci_policy':
+    case 'BLOCK_UNDER_EXISTING_CI':
       return 'blocked'
     default:
       return 'neutral'
@@ -35,14 +35,13 @@ export const timeOf = (iso: string) =>
   })
 
 export const FEATURE_SET_LABELS: Record<string, string> = {
-  change_signals: 'Change-level signals',
-  simulated_llm_features: 'Simulated LLM features',
-  combined: 'Combined features',
+  change_static: 'Change and static signals',
+  llm_severity: 'Simulated LLM severity only',
+  combined: 'Combined',
 }
 
 export const VERDICT_LABELS: Record<string, string> = {
-  ship: 'Ship',
-  ship_with_changes: 'Ship with changes',
-  do_not_ship: 'Do not ship',
-  uncertain: 'Uncertain (unresolved)',
+  approve: 'Approve',
+  'needs clarification': 'Needs clarification',
+  'do not ship': 'Do not ship',
 }

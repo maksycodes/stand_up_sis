@@ -1,0 +1,23 @@
+# ORIGINAL test_policy.py (unchanged) — 2026-12-10T13:43:42Z
+# Command (from backend/): python -m unittest tests.test_policy -v
+
+test_50 (tests.test_policy.PolicyTests.test_50) ... ok
+test_70 (tests.test_policy.PolicyTests.test_70) ... ok
+test_above_70 (tests.test_policy.PolicyTests.test_above_70) ... ok
+test_below_50 (tests.test_policy.PolicyTests.test_below_50) ... ok
+test_critical (tests.test_policy.PolicyTests.test_critical) ... ok
+test_failed_ci (tests.test_policy.PolicyTests.test_failed_ci) ... ok
+test_failed_ci_precedence (tests.test_policy.PolicyTests.test_failed_ci_precedence) ... ok
+test_invalid_score (tests.test_policy.PolicyTests.test_invalid_score) ... ok
+test_low (tests.test_policy.PolicyTests.test_low) ... ok
+test_missing_ai (tests.test_policy.PolicyTests.test_missing_ai) ... ok
+test_missing_ci (tests.test_policy.PolicyTests.test_missing_ci) ... ok
+test_negative_verdict (tests.test_policy.PolicyTests.test_negative_verdict) ... ok
+test_sensitive (tests.test_policy.PolicyTests.test_sensitive) ... ok
+test_shadow (tests.test_policy.PolicyTests.test_shadow) ... ok
+test_uncertainty (tests.test_policy.PolicyTests.test_uncertainty) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.001s
+
+OK

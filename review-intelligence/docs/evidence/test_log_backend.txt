@@ -1,4 +1,4 @@
-# Backend test run — 2026-12-09T23:42:54Z
+# Full backend test run — 2026-12-10T13:46:15Z
 # Command: cd backend && ../.venv/bin/python -m unittest discover -s tests -t . -v
 
 test_audit_stores_no_ai_finding_text (tests.test_api.AuditTests.test_audit_stores_no_ai_finding_text) ... ok
@@ -17,8 +17,10 @@ test_invalid_risk_index_values_fall_back (tests.test_api.EvaluateEndpointTests.t
 test_key_scenario_escalates (tests.test_api.EvaluateEndpointTests.test_key_scenario_escalates) ... ok
 test_malformed_ai_output_falls_back (tests.test_api.EvaluateEndpointTests.test_malformed_ai_output_falls_back) ... ok
 test_missing_assessment_data_falls_back (tests.test_api.EvaluateEndpointTests.test_missing_assessment_data_falls_back) ... ok
+test_missing_ci_status_falls_back (tests.test_api.EvaluateEndpointTests.test_missing_ci_status_falls_back) ... ok
 test_nan_risk_index_falls_back (tests.test_api.EvaluateEndpointTests.test_nan_risk_index_falls_back) ... ok
 test_negative_ai_verdicts (tests.test_api.EvaluateEndpointTests.test_negative_ai_verdicts) ... ok
+test_original_fields_exposed (tests.test_api.EvaluateEndpointTests.test_original_fields_exposed) ... ok
 test_response_is_shadow_mode_with_unchanged_existing_policy (tests.test_api.EvaluateEndpointTests.test_response_is_shadow_mode_with_unchanged_existing_policy) ... ok
 test_model_results_shape (tests.test_api.ModelResultsApiTests.test_model_results_shape) ... ok
 test_invalid_enums_and_types_rejected (tests.test_api.RequestValidationTests.test_invalid_enums_and_types_rejected) ... ok
@@ -35,44 +37,52 @@ test_no_payback_when_net_value_not_positive (tests.test_business_case.BusinessCa
 test_notes_distinguish_capacity_from_cash (tests.test_business_case.BusinessCaseTests.test_notes_distinguish_capacity_from_cash) ... ok
 test_scenarios_are_ordered (tests.test_business_case.BusinessCaseTests.test_scenarios_are_ordered) ... ok
 test_zero_minutes_released_has_no_break_even (tests.test_business_case.BusinessCaseTests.test_zero_minutes_released_has_no_break_even) ... ok
-test_disclaimers_present (tests.test_model_demo.ModelDemoTests.test_disclaimers_present) ... ok
-test_feature_sets_are_disjoint_then_combined (tests.test_model_demo.ModelDemoTests.test_feature_sets_are_disjoint_then_combined) ... ok
-test_generated_data_shapes (tests.test_model_demo.ModelDemoTests.test_generated_data_shapes) ... ok
-test_metrics_in_valid_ranges (tests.test_model_demo.ModelDemoTests.test_metrics_in_valid_ranges) ... ok
-test_reliability_bins_cover_test_set (tests.test_model_demo.ModelDemoTests.test_reliability_bins_cover_test_set) ... ok
-test_reproducible_with_fixed_seed (tests.test_model_demo.ModelDemoTests.test_reproducible_with_fixed_seed) ... ok
-test_split_sizes (tests.test_model_demo.ModelDemoTests.test_split_sizes) ... ok
-test_do_not_ship_without_findings (tests.test_policy.ConflictingSignalTests.test_do_not_ship_without_findings) ... ok
-test_low_index_vs_safety_signal (tests.test_policy.ConflictingSignalTests.test_low_index_vs_safety_signal) ... ok
-test_no_conflicts_for_clean_input (tests.test_policy.ConflictingSignalTests.test_no_conflicts_for_clean_input) ... ok
-test_ship_verdict_with_critical_finding (tests.test_policy.ConflictingSignalTests.test_ship_verdict_with_critical_finding) ... ok
-test_failed_ci_blocks_regardless_of_score (tests.test_policy.FailedCITests.test_failed_ci_blocks_regardless_of_score) ... ok
-test_failed_ci_takes_precedence_over_escalation (tests.test_policy.FailedCITests.test_failed_ci_takes_precedence_over_escalation) ... ok
-test_unknown_ci_status_raises (tests.test_policy.FailedCITests.test_unknown_ci_status_raises) ... ok
-test_integer_and_float_inputs_accepted (tests.test_policy.InvalidRiskIndexTests.test_integer_and_float_inputs_accepted) ... ok
-test_invalid_and_missing_values_retain_existing_policy (tests.test_policy.InvalidRiskIndexTests.test_invalid_and_missing_values_retain_existing_policy) ... ok
-test_ai_dependent_checks_marked_not_evaluated (tests.test_policy.MissingOrInvalidAIOutputTests.test_ai_dependent_checks_marked_not_evaluated) ... ok
-test_malformed_ai_outputs (tests.test_policy.MissingOrInvalidAIOutputTests.test_malformed_ai_outputs) ... ok
-test_missing_ai_output_retains_existing_policy (tests.test_policy.MissingOrInvalidAIOutputTests.test_missing_ai_output_retains_existing_policy) ... ok
-test_reduced_review_never_recommended_on_bad_inputs (tests.test_policy.NoReducedReviewWithoutTrustworthyInputs.test_reduced_review_never_recommended_on_bad_inputs) ... ok
-test_boundaries (tests.test_policy.RoutingBoundaryTests.test_boundaries) ... ok
-test_score_route_function_directly (tests.test_policy.RoutingBoundaryTests.test_score_route_function_directly) ... ok
-test_critical_finding_escalates (tests.test_policy.SafetyOverrideTests.test_critical_finding_escalates) ... ok
-test_do_not_ship_verdict_escalates (tests.test_policy.SafetyOverrideTests.test_do_not_ship_verdict_escalates) ... ok
-test_high_finding_alone_does_not_escalate (tests.test_policy.SafetyOverrideTests.test_high_finding_alone_does_not_escalate) ... ok
-test_multiple_triggers_all_reported (tests.test_policy.SafetyOverrideTests.test_multiple_triggers_all_reported) ... ok
-test_override_applies_even_above_70 (tests.test_policy.SafetyOverrideTests.test_override_applies_even_above_70) ... ok
-test_sensitive_auth_change_with_zero_findings_and_low_index_escalates (tests.test_policy.SafetyOverrideTests.test_sensitive_auth_change_with_zero_findings_and_low_index_escalates)
-Key demonstration scenario. ... ok
-test_sensitive_component_escalates_even_without_valid_inputs (tests.test_policy.SafetyOverrideTests.test_sensitive_component_escalates_even_without_valid_inputs)
-Incomplete data must never suppress an independent safety signal. ... ok
-test_unresolved_uncertainty_escalates (tests.test_policy.SafetyOverrideTests.test_unresolved_uncertainty_escalates) ... ok
-test_evaluation_is_deterministic (tests.test_policy.ShadowModeIsolationTests.test_evaluation_is_deterministic) ... ok
-test_every_decision_is_shadow_and_not_enforced (tests.test_policy.ShadowModeIsolationTests.test_every_decision_is_shadow_and_not_enforced) ... ok
-test_existing_policy_object_never_mutated (tests.test_policy.ShadowModeIsolationTests.test_existing_policy_object_never_mutated) ... ok
-test_inputs_not_mutated (tests.test_policy.ShadowModeIsolationTests.test_inputs_not_mutated) ... ok
+test_disclaimers (tests.test_model_demo.ExperimentFidelityTests.test_disclaimers) ... ok
+test_metrics_in_range_and_flags_consistent (tests.test_model_demo.ExperimentFidelityTests.test_metrics_in_range_and_flags_consistent) ... ok
+test_output_identical_to_original_script (tests.test_model_demo.ExperimentFidelityTests.test_output_identical_to_original_script) ... ok
+test_reliability_bins_cover_test_set (tests.test_model_demo.ExperimentFidelityTests.test_reliability_bins_cover_test_set) ... ok
+test_reproducible (tests.test_model_demo.ExperimentFidelityTests.test_reproducible) ... ok
+test_split_sizes_match_original (tests.test_model_demo.ExperimentFidelityTests.test_split_sizes_match_original) ... ok
+test_50 (tests.test_policy.PolicyTests.test_50) ... ok
+test_70 (tests.test_policy.PolicyTests.test_70) ... ok
+test_above_70 (tests.test_policy.PolicyTests.test_above_70) ... ok
+test_below_50 (tests.test_policy.PolicyTests.test_below_50) ... ok
+test_critical (tests.test_policy.PolicyTests.test_critical) ... ok
+test_failed_ci (tests.test_policy.PolicyTests.test_failed_ci) ... ok
+test_failed_ci_precedence (tests.test_policy.PolicyTests.test_failed_ci_precedence) ... ok
+test_invalid_score (tests.test_policy.PolicyTests.test_invalid_score) ... ok
+test_low (tests.test_policy.PolicyTests.test_low) ... ok
+test_missing_ai (tests.test_policy.PolicyTests.test_missing_ai) ... ok
+test_missing_ci (tests.test_policy.PolicyTests.test_missing_ci) ... ok
+test_negative_verdict (tests.test_policy.PolicyTests.test_negative_verdict) ... ok
+test_sensitive (tests.test_policy.PolicyTests.test_sensitive) ... ok
+test_shadow (tests.test_policy.PolicyTests.test_shadow) ... ok
+test_uncertainty (tests.test_policy.PolicyTests.test_uncertainty) ... ok
+test_approve_with_critical (tests.test_routing_engine.ConflictingSignalTests.test_approve_with_critical) ... ok
+test_clean_input_has_no_conflicts (tests.test_routing_engine.ConflictingSignalTests.test_clean_input_has_no_conflicts) ... ok
+test_do_not_ship_without_findings (tests.test_routing_engine.ConflictingSignalTests.test_do_not_ship_without_findings) ... ok
+test_final_route_always_equals_original_route (tests.test_routing_engine.EquivalenceTests.test_final_route_always_equals_original_route) ... ok
+test_original_scenarios_reproduced (tests.test_routing_engine.EquivalenceTests.test_original_scenarios_reproduced)
+SYN-01..07 must route exactly as the supplied scenarios.txt. ... ok
+test_ai_checks_not_evaluable_without_ai_output (tests.test_routing_engine.InvalidAndMissingDataTests.test_ai_checks_not_evaluable_without_ai_output) ... ok
+test_invalid_risk_index_falls_back (tests.test_routing_engine.InvalidAndMissingDataTests.test_invalid_risk_index_falls_back) ... ok
+test_malformed_ai_output_falls_back (tests.test_routing_engine.InvalidAndMissingDataTests.test_malformed_ai_output_falls_back) ... ok
+test_missing_ci_status_falls_back (tests.test_routing_engine.InvalidAndMissingDataTests.test_missing_ci_status_falls_back) ... ok
+test_unknown_ci_status_raises (tests.test_routing_engine.InvalidAndMissingDataTests.test_unknown_ci_status_raises) ... ok
+test (tests.test_routing_engine.ReducedReviewNeverOnBadInputs.test) ... ok
+test_boundaries (tests.test_routing_engine.RoutingBoundaryTests.test_boundaries) ... ok
+test_critical_finding_derived_from_severities (tests.test_routing_engine.SafetyOverrideTests.test_critical_finding_derived_from_severities) ... ok
+test_failed_ci_takes_precedence (tests.test_routing_engine.SafetyOverrideTests.test_failed_ci_takes_precedence) ... ok
+test_key_scenario_sensitive_auth_low_index_zero_findings (tests.test_routing_engine.SafetyOverrideTests.test_key_scenario_sensitive_auth_low_index_zero_findings) ... ok
+test_negative_verdicts (tests.test_routing_engine.SafetyOverrideTests.test_negative_verdicts) ... ok
+test_sensitive_escalates_even_with_missing_data (tests.test_routing_engine.SafetyOverrideTests.test_sensitive_escalates_even_with_missing_data) ... ok
+test_uncertainty_with_missing_ci_follows_original_precedence (tests.test_routing_engine.SafetyOverrideTests.test_uncertainty_with_missing_ci_follows_original_precedence)
+Original order: missing CI status is checked before 'needs clarification'. ... ok
+test_baseline_policy_never_mutated (tests.test_routing_engine.ShadowModeIsolationTests.test_baseline_policy_never_mutated) ... ok
+test_inputs_not_mutated (tests.test_routing_engine.ShadowModeIsolationTests.test_inputs_not_mutated) ... ok
+test_shadow_flags_and_determinism (tests.test_routing_engine.ShadowModeIsolationTests.test_shadow_flags_and_determinism) ... ok
 
 ----------------------------------------------------------------------
-Ran 66 tests in 0.392s
+Ran 76 tests in 1.780s
 
 OK

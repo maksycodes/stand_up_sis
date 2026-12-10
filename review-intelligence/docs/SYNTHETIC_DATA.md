@@ -4,82 +4,69 @@ All data in this prototype is invented. No employer, repository, codebase, perso
 
 ## 1. Routing scenarios (`backend/app/scenarios.py`)
 
-Eleven scenarios were written by hand. Each targets one policy behaviour:
+SYN-01 to SYN-07 reproduce the seven cases in the original `policy.py` `__main__` block and `scenarios.txt`, with the same
+scores and flags. Synthetic titles and finding text were added so the dashboard has something to display. SYN-08 to SYN-13
+are added edge cases.
 
-| ID | Purpose | Expected final route |
-|---|---|---|
-| SYN-004 | **Key scenario.** Authentication change, 0 AI findings, index 22 | Mandatory escalation |
-| SYN-001 | Clean, low-risk text change, index 18 | Reduced-review candidate |
-| SYN-002 | Moderate refactor, index 56 | One reviewer |
-| SYN-003 | Large migration, index 82 | Two reviewers |
-| SYN-005 | Conflicting: "ship" verdict with a critical finding | Mandatory escalation |
-| SYN-006 | Do-not-ship verdict, index 41 | Mandatory escalation |
-| SYN-007 | Unresolved AI uncertainty, index 45 | Mandatory escalation |
-| SYN-008 | Failed mandatory CI, index 15 | Blocked under existing CI policy |
-| SYN-009 | Malformed AI output (`"LGTM!!"`, findings as a string) | Retain existing policy |
-| SYN-010 | Missing risk index | Retain existing policy |
-| SYN-011 | Boundary: index exactly 70 | One reviewer |
+| ID | Original case | Score | Key signals | Final route |
+|---|---|---|---|---|
+| SYN-04 | Authentication | 12 | **sensitive**, verdict approve, 0 findings | MANDATORY_ESCALATION (key scenario) |
+| SYN-01 | Documentation | 12 | clean | REDUCED_REVIEW_CANDIDATE |
+| SYN-02 | Feature | 58 | low and medium findings | ONE_REVIEWER |
+| SYN-03 | Complex change | 81 | medium and high findings | TWO_REVIEWERS |
+| SYN-05 | Critical finding | 5 | verdict approve **plus** a critical finding (conflicting signals) | MANDATORY_ESCALATION |
+| SYN-06 | Failed CI | 8 | CI failed | BLOCK_UNDER_EXISTING_CI |
+| SYN-07 | Missing AI | 8 | no AI output | EXISTING_POLICY_FALLBACK |
+| SYN-08 | — | 41 | verdict `do not ship` | MANDATORY_ESCALATION |
+| SYN-09 | — | 45 | verdict `needs clarification` | MANDATORY_ESCALATION |
+| SYN-10 | — | 25 | malformed AI output (`"LGTM!!"`, findings given as a string) | EXISTING_POLICY_FALLBACK |
+| SYN-11 | — | missing | no risk index | EXISTING_POLICY_FALLBACK |
+| SYN-12 | — | 30 | CI status not reported | EXISTING_POLICY_FALLBACK |
+| SYN-13 | — | 70 | boundary value | ONE_REVIEWER |
 
-Each scenario holds summary characteristics only (counts, flags, a short invented finding summary). It contains no source code.
-The test `ScenarioTests.test_all_predefined_scenarios_route_as_documented` checks this table against the API.
+Scores are hand-chosen supplied values, not outputs of the experiment. The scenarios contain no source code. Tests check every
+row of this table.
 
-The **provisional risk index** in each scenario is a hand-chosen value that places the scenario in the intended band. It is not
-produced by the logistic regression experiment.
+## 2. Model experiment (original `backend/model_demo.py`)
 
-## 2. Model experiment data (`backend/app/model_demo.py`)
-
-Generated with `numpy.random.default_rng(seed=20240611)`. There are 10,000 synthetic changes, split in order into **6,000
-training, 2,000 calibration and 2,000 held-out test**.
-
-### Change-level variables
+Taken as-is from the original script. `numpy.random.default_rng(42)` generates n = 3000 synthetic changes:
 
 | Variable | Generation |
 |---|---|
-| Lines changed | `round(lognormal(mean=4.0, sigma=1.1))`, clipped to 1–5000 (median ≈ 55) |
-| Files affected | `1 + Poisson(lines / 80)` |
-| Static-analysis warnings | `Poisson(0.3 + lines / 250)` |
-| Sensitive component | `Bernoulli(0.12)` |
-| Hidden quality factor | `Normal(0, 1)`. **Not observed** by any change-level feature |
+| Lines of code | `lognormal(4, 1)` (median ≈ 55); the model uses `log1p(loc)` |
+| Files | `Poisson(3) + 1` |
+| Static warnings | `Poisson(1)` |
+| Simulated LLM severity | uniform integer 0–3. **A random number, not an actual LLM finding** |
 
-### Defect label
-
-```
-z = -3.6 + 0.42·log1p(lines) + 0.18·log1p(files) + 0.12·warnings + 0.55·sensitive
-    + 0.85·hidden_quality + 0.35·sensitive·[log1p(lines) > 4.5]
-defect ~ Bernoulli(sigmoid(z))
-```
-
-This gives a defect prevalence of about 21%. The interaction term is non-linear, so the logistic model is deliberately slightly
-misspecified.
-
-### Simulated LLM reviewer features
+The label comes from an explicitly assumed mechanism:
 
 ```
-signal           = 0.7·hidden_quality + 0.9·defect + Normal(0, 1)
-max_severity     = digitize(signal, [-0.5, 0.4, 1.2, 2.2])   # 0 = none … 4 = critical
-finding_count    = Poisson(exp(-0.6 + 0.45·signal))
-negative_verdict = [signal + Normal(0, 0.5) > 1.7]
-uncertain        = Bernoulli(0.06 + 0.06·[|signal − 1| < 0.4])
+logit = -5.5 + 0.30·log1p(loc) + 0.16·files + 0.40·warnings + 0.45·severity
+defect ~ Bernoulli(sigmoid(logit))
 ```
 
-**Important caveat.** The LLM features are generated with direct, noisy access to the synthetic defect label and to the hidden
-factor. Their better apparent performance is therefore *built into the simulation*. It is not evidence that real LLM reviewers
-predict defects.
+- **Splits:** stratified 60/20/20 (`random_state=42`), giving **1800 training / 600 calibration / 600 held-out test**. The test
+  set has 52 positives (8.7%).
+- **Models:** `StandardScaler → LogisticRegression`, fitted on training only, for three feature sets: change and static signals
+  (log loc, files, warnings), simulated LLM severity only, and combined.
+- **Recalibration:** a logistic regression on the model's decision function (log-odds), fitted on the calibration split only
+  (`C=1e6`, which scikit-learn 1.10 deprecates with a warning; the results are unaffected).
+- **Metrics on the held-out split:** average precision; Brier score before and after recalibration.
 
-### Modelling and evaluation
+Results from this environment (numpy 2.5.5, scikit-learn 1.10.0), in `docs/evidence/model_results.txt`:
 
-- Three `StandardScaler → LogisticRegression` pipelines: change signals only, simulated LLM features only, and combined.
-- Fitted on the training split only.
-- **Recalibration:** Platt scaling (a logistic regression on the log-odds of the original probability), fitted on the
-  calibration split only.
-- **Metrics on the held-out test split:** average precision, ROC AUC, Brier score (original and recalibrated), expected
-  calibration error, and 10-bin reliability data.
-- **Baselines:** AP of a random ranker (= test prevalence) and the Brier score of a constant prediction equal to the training
-  prevalence.
+| Feature set | AP | Brier raw | Brier recalibrated |
+|---|---|---|---|
+| Change and static signals | 0.2061 | 0.0759 | 0.0754 |
+| Simulated LLM severity only | 0.1281 | 0.0775 | 0.0777 |
+| Combined | 0.2173 | 0.0745 | 0.0746 |
 
-Results are in `docs/evidence/model_results.txt`. In this run recalibration made **no material difference** (Brier changes of
-+0.00001 to +0.00012, marginally worse). This is expected when a logistic model is evaluated on data drawn from the same
-distribution it was trained on, and it is reported as measured.
+Random-ranking AP baseline = 0.087. Recalibration slightly improved one feature set and slightly worsened two. With 52 test
+positives, none of these differences should be over-interpreted. Because the label is generated from a logistic model of these
+same features, good model fit is partly built in.
+
+The dashboard additions (class counts, constant-prevalence Brier baseline, 10-bin reliability data) are computed from the same
+predictions and change no original number.
 
 ## 3. Business-case inputs
 

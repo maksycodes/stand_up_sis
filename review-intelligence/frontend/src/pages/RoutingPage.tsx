@@ -106,6 +106,7 @@ export default function RoutingPage() {
                 <option key={s.id} value={s.id}>
                   {s.id} · {s.title}
                   {s.featured ? ' (key scenario)' : ''}
+                  {s.original_case ? ` [original: ${s.original_case}]` : ''}
                 </option>
               ))}
             </select>
@@ -166,9 +167,15 @@ export default function RoutingPage() {
           <div className="field">
             <span>Mandatory CI checks</span>
             <div className="segmented" role="group" aria-label="Mandatory CI checks">
-              {(['passed', 'failed'] as const).map((s) => (
+              {(
+                [
+                  ['passed', 'Passed'],
+                  ['failed', 'Failed'],
+                  ['not_reported', 'Not reported'],
+                ] as const
+              ).map(([s, label]) => (
                 <button key={s} aria-pressed={form.ci_status === s} onClick={() => update({ ci_status: s })}>
-                  {s === 'passed' ? 'Passed' : 'Failed'}
+                  {label}
                 </button>
               ))}
             </div>

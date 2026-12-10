@@ -33,14 +33,14 @@ class EvaluationRequest(BaseModel):
     files_affected: NonNegInt
     static_analysis_warnings: NonNegInt
     sensitive_component: StrictBool
-    ci_status: Literal["passed", "failed"]
+    ci_status: Literal["passed", "failed", "not_reported"]
     risk_index: Any = Field(
         default=None,
         description="Provisional risk index 0-100 from the upstream scorer. Missing or invalid values are accepted and cause the existing policy to be retained.",
     )
     ai_output: Any = Field(
         default=None,
-        description="Simulated multi-agent reviewer output: {verdict, findings[{severity, summary}]}. Missing or malformed output is accepted and handled by the policy engine.",
+        description="Simulated multi-agent reviewer output: {verdict: 'approve' | 'needs clarification' | 'do not ship', findings[{severity, summary}]}. Missing or malformed output is accepted and handled by the policy engine.",
     )
 
 
@@ -70,6 +70,8 @@ class DecisionResponse(BaseModel):
     final_route: str
     final_route_label: str
     final_route_detail: str
+    original_reason: str
+    effective_policy: str
     override_triggered: bool
     fallback_triggered: bool
     ci_blocked: bool
@@ -98,6 +100,7 @@ class AuditRecord(BaseModel):
     override_triggered: bool
     fallback_triggered: bool
     reasons: list[str]
+    effective_policy: str
     policy_version: str
     shadow_mode: bool
     enforced: bool

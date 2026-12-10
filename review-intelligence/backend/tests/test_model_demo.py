@@ -1,54 +1,50 @@
-"""Tests for the synthetic model experiment (reproducibility and integrity)."""
+"""Tests that the web experiment (app/experiment.py) faithfully reproduces the
+ORIGINAL model_demo.py, plus integrity checks on the dashboard additions."""
 
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
-import numpy as np
+from app import experiment
 
-from app import model_demo
+BACKEND = Path(__file__).resolve().parent.parent
 
 
-class ModelDemoTests(unittest.TestCase):
+class ExperimentFidelityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.r1 = model_demo.run_experiment()
-        cls.r2 = model_demo.run_experiment()
+        cls.r = experiment.run_experiment()
 
-    def test_reproducible_with_fixed_seed(self):
-        for name in self.r1["models"]:
-            self.assertEqual(self.r1["models"][name]["average_precision"], self.r2["models"][name]["average_precision"])
-            self.assertEqual(self.r1["models"][name]["brier_recalibrated"], self.r2["models"][name]["brier_recalibrated"])
+    def test_output_identical_to_original_script(self):
+        proc = subprocess.run([sys.executable, "model_demo.py"], cwd=BACKEND, capture_output=True, text=True, check=True)
+        self.assertEqual(experiment.format_text(self.r).strip(), proc.stdout.strip())
 
-    def test_split_sizes(self):
-        self.assertEqual(self.r1["dataset_sizes"], {"training": 6000, "calibration": 2000, "held_out_test": 2000})
+    def test_split_sizes_match_original(self):
+        self.assertEqual(self.r["dataset_sizes"], {"training": 1800, "calibration": 600, "held_out_test": 600})
 
-    def test_metrics_in_valid_ranges(self):
-        for m in self.r1["models"].values():
-            self.assertTrue(0 <= m["average_precision"] <= 1)
-            self.assertTrue(0 <= m["brier_original"] <= 1)
-            self.assertTrue(0 <= m["brier_recalibrated"] <= 1)
+    def test_reproducible(self):
+        r2 = experiment.run_experiment()
+        for k in self.r["models"]:
+            self.assertEqual(self.r["models"][k]["average_precision"], r2["models"][k]["average_precision"])
+
+    def test_metrics_in_range_and_flags_consistent(self):
+        for m in self.r["models"].values():
+            for key in ("average_precision", "brier_original", "brier_recalibrated"):
+                self.assertTrue(0 <= m[key] <= 1)
             self.assertEqual(m["recalibration_improved_brier"], m["brier_recalibrated"] < m["brier_original"])
 
     def test_reliability_bins_cover_test_set(self):
-        for curves in self.r1["reliability"].values():
+        n, pos = self.r["dataset_sizes"]["held_out_test"], self.r["positives"]["held_out_test"]
+        for curves in self.r["reliability"].values():
             for bins in curves.values():
-                self.assertEqual(len(bins), model_demo.N_BINS)
-                self.assertEqual(sum(b["count"] for b in bins), 2000)
+                self.assertEqual(sum(b["count"] for b in bins), n)
+                self.assertEqual(sum(b["positives"] for b in bins), pos)
 
-    def test_feature_sets_are_disjoint_then_combined(self):
-        m = self.r1["models"]
-        self.assertFalse(set(m["change_signals"]["features"]) & set(m["simulated_llm_features"]["features"]))
-        self.assertEqual(set(m["combined"]["features"]),
-                         set(m["change_signals"]["features"]) | set(m["simulated_llm_features"]["features"]))
-
-    def test_generated_data_shapes(self):
-        d = model_demo.generate_dataset(100, np.random.default_rng(0))
-        self.assertTrue(all(len(v) == 100 for v in d.values()))
-        self.assertTrue(set(np.unique(d["defect"])) <= {0, 1})
-
-    def test_disclaimers_present(self):
-        text = " ".join(self.r1["disclaimers"])
-        self.assertIn("not real-world defect prediction accuracy", text)
-        self.assertIn("not used by the routing policy", text)
+    def test_disclaimers(self):
+        text = " ".join(self.r["disclaimers"])
+        self.assertIn("not an actual LLM finding", text)
+        self.assertIn("No routing threshold is validated", text)
 
 
 if __name__ == "__main__":

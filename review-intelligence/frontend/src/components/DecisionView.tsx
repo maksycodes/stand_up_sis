@@ -160,7 +160,13 @@ export default function DecisionView({ decision: d, request: r, latencyMs, onRec
             <dl className="kv">
               <dt>Mandatory checks</dt>
               <dd>
-                {r.ci_status === 'passed' ? <span className="tag tone-low">Passed</span> : <span className="tag tone-high">Failed</span>}
+                {r.ci_status === 'passed' ? (
+                  <span className="tag tone-low">Passed</span>
+                ) : r.ci_status === 'failed' ? (
+                  <span className="tag tone-high">Failed</span>
+                ) : (
+                  <span className="tag tone-neutral">Not reported</span>
+                )}
               </dd>
             </dl>
             <p className="hint" style={{ marginTop: 10 }}>
@@ -226,9 +232,11 @@ export default function DecisionView({ decision: d, request: r, latencyMs, onRec
             <div className="label" style={{ marginBottom: 6 }}>Explanation</div>
             <p className="summary-line">{d.summary}</p>
             <ol className="reasons">
-              {d.reasons.map((x, i) => (
-                <li key={i}>{x}</li>
-              ))}
+              {d.reasons
+                .filter((x) => !x.startsWith('Original policy.route() reason'))
+                .map((x, i) => (
+                  <li key={i}>{x}</li>
+                ))}
             </ol>
             {d.conflicts.length > 0 && (
               <div className="conflict">
@@ -249,8 +257,13 @@ export default function DecisionView({ decision: d, request: r, latencyMs, onRec
               <dd>{d.existing_policy.mandatory_ci_checks ? 'Required' : 'Not required'}</dd>
               <dt>Recommendation enforced</dt>
               <dd>No</dd>
+              <dt>effective_policy</dt>
+              <dd className="mono">{d.effective_policy}</dd>
+              <dt>route() output</dt>
+              <dd className="mono">{d.final_route}</dd>
             </dl>
-            <p className="hint" style={{ marginTop: 10 }}>{d.existing_policy.description}</p>
+            <p className="hint" style={{ marginTop: 6 }}>route() reason: “{d.original_reason}”</p>
+
           </div>
         </div>
         <div className="record-bar">

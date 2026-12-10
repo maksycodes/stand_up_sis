@@ -1,6 +1,7 @@
 """FastAPI service for the Review Intelligence feasibility prototype.
 
-Endpoints are read-only with respect to any approval or deployment system:
+Every recommendation is produced by the original policy.route() via
+app/engine.py. Endpoints are read-only with respect to any approval or deployment system:
 there is no endpoint that changes approval rules, and none is integrated with
 a real CI/CD platform. Evaluation is pure; only POST /api/audit writes, and it
 writes to a local demonstration file.
@@ -13,7 +14,7 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import audit, business_case, model_demo, policy
+from . import audit, business_case, engine, experiment
 from .scenarios import SCENARIOS
 from .schemas import AuditRecord, BusinessCaseRequest, DecisionResponse, EvaluationRequest
 
@@ -36,23 +37,25 @@ app.add_middleware(
 
 
 def _decide(req: EvaluationRequest) -> DecisionResponse:
-    d = policy.evaluate(
+    d = engine.evaluate(
         risk_index=req.risk_index,
         ai_output=req.ai_output,
         sensitive_component=req.sensitive_component,
         ci_status=req.ci_status,
     )
-    counts = {s: d.ai_output.severities.count(s) for s in policy.SEVERITIES}
+    counts = {s: d.ai_output.severities.count(s) for s in engine.SEVERITIES}
     return DecisionResponse(
         policy_version=d.policy_version,
         shadow_mode=True,
         enforced=False,
         disclaimer=DISCLAIMER,
         score_route=d.score_route.value if d.score_route else None,
-        score_route_label=policy.ROUTE_LABELS[d.score_route] if d.score_route else None,
+        score_route_label=engine.ROUTE_LABELS[d.score_route] if d.score_route else None,
         final_route=d.final_route.value,
-        final_route_label=policy.ROUTE_LABELS[d.final_route],
-        final_route_detail=policy.ROUTE_DETAILS[d.final_route],
+        final_route_label=engine.ROUTE_LABELS[d.final_route],
+        final_route_detail=engine.ROUTE_DETAILS[d.final_route],
+        original_reason=d.original_reason,
+        effective_policy=d.effective_policy,
         override_triggered=d.override_triggered,
         fallback_triggered=d.fallback_triggered,
         ci_blocked=d.ci_blocked,
@@ -61,7 +64,7 @@ def _decide(req: EvaluationRequest) -> DecisionResponse:
         risk_index_problem=d.risk_index.problem,
         ai_output_valid=d.ai_output.valid,
         ai_output_problem=d.ai_output.problem,
-        ai_verdict=d.ai_output.verdict.value if d.ai_output.verdict else None,
+        ai_verdict=d.ai_output.verdict,
         ai_severity_counts=counts,
         safety_checks=[c.__dict__ for c in d.safety_checks],
         reasons=list(d.reasons),
@@ -69,15 +72,15 @@ def _decide(req: EvaluationRequest) -> DecisionResponse:
         summary=d.summary,
         existing_policy={**d.existing_policy, "status": "unchanged"},
         thresholds={
-            "reduced_review_below": policy.REDUCED_REVIEW_UPPER_EXCLUSIVE,
-            "one_reviewer_up_to_inclusive": policy.ONE_REVIEWER_UPPER_INCLUSIVE,
+            "reduced_review_below": engine.REDUCED_REVIEW_UPPER_EXCLUSIVE,
+            "one_reviewer_up_to_inclusive": engine.ONE_REVIEWER_UPPER_INCLUSIVE,
         },
     )
 
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
-    return {"status": "ok", "policy_version": policy.POLICY_VERSION, "shadow_mode": True, "synthetic_data_only": True}
+    return {"status": "ok", "policy_version": engine.POLICY_VERSION, "shadow_mode": True, "synthetic_data_only": True}
 
 
 @app.get("/api/scenarios")
@@ -103,6 +106,7 @@ def record(req: EvaluationRequest) -> dict[str, Any]:
         "override_triggered": decision["override_triggered"],
         "fallback_triggered": decision["fallback_triggered"],
         "reasons": decision["reasons"],
+        "effective_policy": decision["effective_policy"],
         "policy_version": decision["policy_version"],
         "shadow_mode": True,
         "enforced": False,
@@ -122,7 +126,7 @@ def clear_audit() -> None:
 
 @app.get("/api/model-results")
 def model_results() -> dict[str, Any]:
-    return model_demo.load_or_run()
+    return experiment.load_or_run()
 
 
 @app.get("/api/business-case/defaults")

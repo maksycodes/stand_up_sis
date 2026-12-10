@@ -3,12 +3,11 @@
 
 export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info'
 export const SEVERITIES: Severity[] = ['critical', 'high', 'medium', 'low', 'info']
-export type Verdict = 'ship' | 'ship_with_changes' | 'do_not_ship' | 'uncertain'
+export type Verdict = 'approve' | 'needs clarification' | 'do not ship'
 export const VERDICTS: { value: Verdict; label: string }[] = [
-  { value: 'ship', label: 'Ship' },
-  { value: 'ship_with_changes', label: 'Ship with changes' },
-  { value: 'do_not_ship', label: 'Do not ship' },
-  { value: 'uncertain', label: 'Uncertain (unresolved)' },
+  { value: 'approve', label: 'Approve' },
+  { value: 'needs clarification', label: 'Needs clarification (unresolved)' },
+  { value: 'do not ship', label: 'Do not ship' },
 ]
 
 export interface Finding {
@@ -16,8 +15,11 @@ export interface Finding {
   summary: string
 }
 
+export type CiStatus = 'passed' | 'failed' | 'not_reported'
+
 export interface Scenario {
   id: string
+  original_case: string | null
   title: string
   narrative: string
   component_area: string
@@ -25,7 +27,7 @@ export interface Scenario {
   files_affected: number
   static_analysis_warnings: number
   sensitive_component: boolean
-  ci_status: 'passed' | 'failed'
+  ci_status: CiStatus
   risk_index: number | null
   ai_output: unknown
   featured?: boolean
@@ -39,7 +41,7 @@ export interface EvaluationRequest {
   files_affected: number
   static_analysis_warnings: number
   sensitive_component: boolean
-  ci_status: 'passed' | 'failed'
+  ci_status: CiStatus
   risk_index: unknown
   ai_output: unknown
 }
@@ -62,6 +64,8 @@ export interface Decision {
   final_route: string
   final_route_label: string
   final_route_detail: string
+  original_reason: string
+  effective_policy: string
   override_triggered: boolean
   fallback_triggered: boolean
   ci_blocked: boolean
@@ -116,27 +120,28 @@ export interface ReliabilityBin {
   bin_lower: number
   bin_upper: number
   count: number
+  positives: number
   mean_predicted: number | null
   observed_rate: number | null
 }
 
 export interface ModelMetrics {
+  label: string
   features: string[]
   average_precision: number
-  roc_auc: number
   brier_original: number
   brier_recalibrated: number
   brier_change: number
   recalibration_improved_brier: boolean
-  ece_original: number
-  ece_recalibrated: number
 }
 
 export interface ModelResults {
   generated_at: string
   seed: number
+  source: string
   environment: Record<string, string>
   dataset_sizes: { training: number; calibration: number; held_out_test: number }
+  positives: { training: number; calibration: number; held_out_test: number }
   defect_prevalence: { training: number; calibration: number; held_out_test: number }
   baselines: { average_precision_random: number; brier_constant_training_prevalence: number }
   models: Record<string, ModelMetrics>

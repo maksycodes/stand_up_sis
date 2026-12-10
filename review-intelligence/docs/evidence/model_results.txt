@@ -1,15 +1,7 @@
-Synthetic logistic regression experiment (SYNTHETIC DATA ONLY)
-Generated: 2026-12-09T23:30:58+00:00  seed=20240611  numpy=2.5.5  scikit-learn=1.10.0
-Sizes: train=6000 calibration=2000 test=2000
-Defect prevalence: training=0.206, calibration=0.210, held_out_test=0.207
-Baselines: AP(random)=0.207  Brier(constant prevalence)=0.1642
-
-feature set                     AP  ROC AUC  Brier orig  Brier recal    change
-change_signals               0.353    0.659      0.1542       0.1544   +0.0001
-simulated_llm_features       0.481    0.782      0.1339       0.1339   +0.0000
-combined                     0.552    0.822      0.1250       0.1250   +0.0000
-
-NOTE: Synthetic data only: results demonstrate pipeline feasibility, not real-world defect prediction accuracy.
-NOTE: Simulated LLM features are generated with partial access to the synthetic defect label; their apparent value is a property of the simulation.
-NOTE: Model probabilities are not used by the routing policy demonstration, which uses a separately supplied provisional risk index.
-NOTE: Recalibration is reported as measured; it is not assumed to improve calibration.
+SYNTHETIC DATA ONLY — assumed relationships; no real code or LLM outputs
+Train/calibration/test: 1800/600/600; test positives: 52/600
+Average precision is the chosen precision-recall summary (higher is better); Brier lower is better.
+Change and static signals  AP=0.2061; Brier raw=0.0759; calibrated=0.0754
+Simulated LLM severity only AP=0.1281; Brier raw=0.0775; calibrated=0.0777
+Combined                   AP=0.2173; Brier raw=0.0745; calibrated=0.0746
+Calibration is not guaranteed to improve held-out performance. No routing threshold validated.

@@ -1,0 +1,13 @@
+# ORIGINAL policy.py __main__ output — 2026-12-10T13:43:42Z
+# Command (from backend/): python policy.py
+
+Documentation        | REDUCED_REVIEW_CANDIDATE     | EXISTING_POLICY_UNCHANGED
+Feature              | ONE_REVIEWER                 | EXISTING_POLICY_UNCHANGED
+Complex change       | TWO_REVIEWERS                | EXISTING_POLICY_UNCHANGED
+Authentication       | MANDATORY_ESCALATION         | EXISTING_POLICY_UNCHANGED
+Critical finding     | MANDATORY_ESCALATION         | EXISTING_POLICY_UNCHANGED
+Failed CI            | BLOCK_UNDER_EXISTING_CI      | EXISTING_POLICY_UNCHANGED
+Missing AI           | EXISTING_POLICY_FALLBACK     | EXISTING_POLICY_UNCHANGED
+
+# diff against supplied scenarios.txt:
+IDENTICAL
